@@ -13,6 +13,7 @@ The integration and the [app](https://github.com/Max-src/stream-dock-ha) are pub
 1. Bump the version in `custom_components/stream_dock_ha/manifest.json`, `CARD_VERSION` in `frontend/stream-dock-card.js` and the test in `tests/test_connect.py`, all three the same.
 2. Write what changed in [`release-notes.md`](release-notes.md).
 3. Commit, then run `powershell -ExecutionPolicy Bypass -File .\publish-release.ps1`. It checks the versions agree, pushes, and makes a GitHub release `v<version>`. The Marketplace installs the latest release, not the latest commit, and "a tag alone is not enough".
+4. The **Release** workflow then attaches `stream_dock_ha.zip` to the release (a minute or so). `hacs.json` sets `zip_release`, so the Marketplace installs that file and shows its download count; a release without it can't be installed. If the workflow didn't run, start it by hand (**Actions > Release > Run workflow**) with the tag.
 
 ## Already in place
 

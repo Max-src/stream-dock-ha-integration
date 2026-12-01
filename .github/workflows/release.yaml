@@ -1,0 +1,49 @@
+# Attaches stream_dock_ha.zip to each release. The Marketplace (HACS) installs
+# that file because hacs.json sets "zip_release", and it shows its GitHub
+# download count as the integration's downloads. Without the file, it downloads
+# the source and has nothing to count.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach the zip to (for example v0.1.14)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: "ubuntu-latest"
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: "actions/checkout@v5"
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check the tag matches the manifest
+        run: |
+          version=$(jq -r .version custom_components/stream_dock_ha/manifest.json)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG doesn't match manifest version $version"
+            exit 1
+          fi
+
+      # The integration's files sit at the zip's top level: HACS unpacks it
+      # straight into custom_components/stream_dock_ha.
+      - name: Build the zip
+        run: |
+          cd custom_components/stream_dock_ha
+          zip -r -X "$GITHUB_WORKSPACE/stream_dock_ha.zip" . -x '*__pycache__*' '*.pyc'
+          unzip -l "$GITHUB_WORKSPACE/stream_dock_ha.zip"
+          test -n "$(unzip -Z1 "$GITHUB_WORKSPACE/stream_dock_ha.zip" | grep -x manifest.json)"
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" stream_dock_ha.zip --clobber --repo "$GITHUB_REPOSITORY"

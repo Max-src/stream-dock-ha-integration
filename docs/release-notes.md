@@ -18,7 +18,11 @@ From the Marketplace (Home Assistant 2026.11 or later), with HACS, or by hand: s
 - **Dashboard cards**, added by the integration itself, with nothing to download: a whole pad, one key or a few, and Mini Monitor as one screen, with the PC's mouse for administrators.
 - **Blueprints**: a knob that dims a light, a key that toggles an entity, an on-air light that follows the microphone, and a doorbell alert with the door camera.
 
-## Changes since 0.1.12
+## Changes in 0.1.14
+
+- Installed from a release file, `stream_dock_ha.zip`, so the Marketplace and HACS can show how many times it was downloaded. Nothing changes in the integration itself.
+
+## Changes in 0.1.13
 
 - **Diagnostics leave out names:** the PC's name, its Windows user and machine id, and profile, key and alert titles are redacted, so diagnostics can be shared in an issue.
 - The README says who can see a pad's screen on a dashboard, and how to keep it to administrators.

@@ -40,4 +40,17 @@ if ($exists) {
 }
 if ($LASTEXITCODE -ne 0) { Stop-With 'Publishing the release failed.' }
 
+# hacs.json has "zip_release": the Release workflow attaches stream_dock_ha.zip,
+# which is what the Marketplace installs (and counts downloads of).
+Write-Host 'Waiting for the Release workflow to attach stream_dock_ha.zip...'
+$zip = $false
+for ($i = 0; $i -lt 36 -and -not $zip; $i++) {
+  Start-Sleep -Seconds 5
+  $assets = gh release view $tag --json assets --jq '.assets[].name' 2>$null
+  $zip = $assets -contains 'stream_dock_ha.zip'
+}
+if (-not $zip) {
+  Stop-With "stream_dock_ha.zip isn't on $tag yet, and the Marketplace can't install the release without it. Check Actions > Release, or run it by hand with the tag $tag."
+}
+
 Write-Host 'Done: https://github.com/Max-src/stream-dock-ha-integration/releases/latest' -ForegroundColor Green

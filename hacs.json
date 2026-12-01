@@ -1,5 +1,7 @@
 {
   "name": "Stream Dock HA",
   "homeassistant": "2026.8.0",
-  "render_readme": true
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "stream_dock_ha.zip"
 }
